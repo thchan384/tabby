@@ -47,12 +47,12 @@ begin
   db = SQLite3::Database.open(temporary.path)
 
   # Select tab groups from personal profile
-  personal = [:personal, "SELECT id, title FROM bookmarks WHERE type = 1 AND parent = 0 AND subtype == 0 AND num_children > 0 AND hidden == 0 ORDER BY id DESC"]
+  personal = [:personal, "SELECT id, title FROM bookmarks WHERE type = 1 AND parent = 0 AND subtype == 0 AND hidden == 0 AND EXISTS (SELECT 1 FROM bookmarks b2 WHERE b2.parent = bookmarks.id) ORDER BY id DESC"]
 
   # Select tab groups from all other profiles
   profiles = "SELECT id, title FROM bookmarks WHERE subtype = '2' and title != ''"
   profiles = db.execute(profiles).map do |profile|
-    [profile[1].downcase.to_sym, "SELECT id, title FROM bookmarks WHERE parent = #{profile[0]} AND subtype == 0 AND num_children > 0 ORDER BY id DESC"]
+    [profile[1].downcase.to_sym, "SELECT id, title FROM bookmarks WHERE parent = #{profile[0]} AND subtype == 0 AND EXISTS (SELECT 1 FROM bookmarks b2 WHERE b2.parent = bookmarks.id) ORDER BY id DESC"]
   end
 
   # Export tab groups to CSV and HTML
